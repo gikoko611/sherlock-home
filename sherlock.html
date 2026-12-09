@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- sherlock.html: ရှားလော့ဟုမ်း (The Home Detective) — 9:16 comic cartoon, every frame drawn by code. ?t=12.3 one film frame · ?scene=case&u=2 one scene · ?glide=end&k=.5 the finale pose · ?only=case loads only those scenes -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@500;700;900&family=Bangers&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden } #stage, .sc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden }
+  #sub { position: absolute; left: 60px; width: 960px; bottom: 230px; z-index: 50; text-align: center; font: 700 44px/1.5 "Noto Sans Myanmar", sans-serif; color: #fff; text-shadow: 0 0 6px #000, 0 3px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 -3px 0 #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000 }
+  #sub b { display: block; font: 900 26px/1.5 "Noto Sans Myanmar", sans-serif; letter-spacing: 2px; color: #F2C14E } #sub .vo { font-style: italic }
+</style></head>
+<body><div id="stage"></div>
+<script src="sherlock/core.js"></script><script src="sherlock/chars.js"></script><script src="sherlock/timeline.js"></script><script src="sherlock/film.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), ONLY = Q.get('only') ? Q.get('only').split(',') : (Q.get('scene') || Q.get('glide')) ? [Q.get('scene') || Q.get('glide')] : null;
+const load = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = r; document.head.append(s); });
+window.ready = (async () => {
+  for (const sc of TL.scenes) if (!ONLY || ONLY.includes(sc.id) || sc.id === 'end') await load(`sherlock/sc_${sc.id}.js`);
+  await Promise.all(FONTS.concat(['700 44px "Noto Sans Myanmar"', '900 26px "Noto Sans Myanmar"']).map(f => document.fonts.load(f, 'က')));
+  await FILM.init(document.getElementById('stage'), ONLY);
+  window.draw = t => FILM.draw(t); window.drawScene = (id, u) => FILM.drawScene(id, u); window.drawGlide = (id, k) => FILM.drawGlide(id, k);
+  if (Q.get('scene')) FILM.drawScene(Q.get('scene'), +(Q.get('u') || 0)); else if (Q.get('glide')) FILM.drawGlide(Q.get('glide'), +(Q.get('k') || 0)); else FILM.draw(+(Q.get('t') || 0));
+})();
+</script></body></html>

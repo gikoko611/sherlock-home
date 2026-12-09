@@ -1,0 +1,4 @@
+node_modules/
+out/
+sherlock/audio/_*
+*.log

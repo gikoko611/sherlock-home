@@ -1,0 +1,46 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "stills (ျမန် preview) ဒါမှမဟုတ် video (အပြည့်အစုံ)"
+        required: true
+        default: "stills"
+      scene:
+        description: "scene id (video mode မှာ ခေါင်းလောင်း: title case evidence calls deduce twist end)"
+        required: false
+        default: ""
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: film
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Stills (contact sheets)
+        if: ${{ github.event.inputs.mode == 'stills' }}
+        run: |
+          for s in title case evidence calls deduce twist end; do
+            node tools_sherlock.mjs --scene=$s --sheet=auto
+            node tools_sherlock.mjs --glide=$s
+          done
+      - name: Video render + sound + mux
+        if: ${{ github.event.inputs.mode == 'video' }}
+        run: |
+          if [ -n "${{ github.event.inputs.scene }}" ]; then
+            bash sherlock/final.sh ${{ github.event.inputs.scene }}
+          else
+            bash sherlock/final.sh
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sherlock-${{ github.event.inputs.mode }}
+          path: |
+            film/out/sherlock/
+          if-no-files-found: error

@@ -1,0 +1,10 @@
+{
+  "name": "sherlock-home",
+  "private": true,
+  "description": "ရှားလော့ဟုမ်း — a 2:50 Burmese comedy detective cartoon, 9:16, every frame drawn by code, rendered in headless Chrome.",
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^25.12.0",
+    "three": "0.159.0"
+  }
+}
